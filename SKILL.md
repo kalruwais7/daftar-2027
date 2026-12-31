@@ -1,6 +1,6 @@
 ---
 name: daftar-2027
-description: Make a personal 2027 planner as one offline HTML file that looks like a real leather notebook - day, week, month, year, habits, goals, Ramadan with an on/off Islamic mode, and A4 printing with the cover. Use for رزنامة ٢٠٢٧, دفتر ٢٠٢٧, أجندة, تقويم, or "2027 planner".
+description: Make a personal 2027 planner as one offline HTML file that looks like a real leather notebook - day, week, month, year, habits, goals, and Ramadan with an on/off Islamic mode. Use for رزنامة ٢٠٢٧, دفتر ٢٠٢٧, أجندة, تقويم, or "2027 planner".
 ---
 # دفتر رزنامة ٢٠٢٧
 
@@ -19,8 +19,8 @@ Speak the person's own language and dialect, short.
 3. Run from the skill folder:
    `python3 scripts/make.py --out "<output folder>/daftar-2027.html" --name "الاسم" --color navy --islamic on --data data.json`
    Leave out what was not given. If it prints `error:`, fix that input and run it again. For another cover colour, offer the four.
-4. Deliver the file. If you can publish an HTML page or artifact here, publish the same file unchanged as well: a link opens more easily on a phone. Keep it private unless the person asks to share it.
-5. Reply in a few lines: touch the cover to open it (without a name, the first screen asks for it first); name, colour, Islamic mode and printing are in «إعدادات الدفتر»; writing is saved only in that browser on that device, so always open it in the same place.
+4. Deliver it as a private link whenever you can create an artifact here, because the link is what saves the person's writing by itself and shows it on every device they sign in on. Publish the same file unchanged, and declare exactly these two capabilities on it: `{"db": {}, "user": {}}` (with the built-in Artifact tool, pass them as `capabilities`; with the claude-artifacts tools, publish first, then call `declare_capabilities`, and read the declaration back). Without them the link still opens but keeps the writing in that one browser only, so say so if you could not declare them. Also give the file itself. When you update a notebook that already has a link, publish to the same link: a new link starts empty.
+5. Reply in a few lines: touch the cover to open it (without a name, the first screen asks for it first); name, colour, Islamic mode and the backup copy are in «إعدادات الدفتر»; writing saves by itself. On the link it follows their account to any device, and the «احفظ» flag turns to «محفوظ» when it has landed. In the file alone it stays in that browser on that device.
 
 No way to run Python: hand over `assets/planner.html` as it is. It works without any setup.
 
@@ -29,7 +29,9 @@ No way to run Python: hand over `assets/planner.html` as it is. It works without
 - «موعد مهم» adds a date that shows on the day, week, month and year.
 - Islamic mode off hides every Hijri date, Ramadan and the Eids, and deletes nothing.
 - Hijri dates come from the browser's Umm al-Qura calendar. Expected, depending on moon sighting: Ramadan 1448 starts Mon 8 Feb 2027; Eid al-Fitr Tue 9 or Wed 10 Mar (the person picks the real day on the Ramadan page and the notebook follows); Arafah Sat 15 May; Eid al-Adha Sun 16 May; 1449 begins Sun 6 Jun. Kuwait's national days are 25 and 26 Feb.
-- Printing: «إعدادات الدفتر» then «اطبع الدفتر مع الغلاف». دفتر السنة is 84 A4 pages, الدفتر الكامل is about 450 (a page per day). Both have a coloured front and back cover. In the print window: scale 100%, margins none. Most printers leave a thin white edge. If printing is blocked inside an artifact link, open the HTML file itself in a browser.
+- Saving: every edit saves within about a second; «احفظ» on top of the notebook saves at once and says where it went. On a link with the two capabilities, each person's writing is private to their own account, even from whoever shared the link. People outside the owner's organization cannot save on someone else's link, so each person makes their own notebook with this skill.
+- Backup, in the file version only: «إعدادات الدفتر» then «نزّل نسخة» and «رجّع نسخة».
+- There is no print layout.
 
 ## Changes to the design
-If the person asks for a change the notebook does not offer, make it in their output copy only, with small targeted edits, never in `assets/`. Then open the copy in a browser and check that the cover opens, a page turns and writing survives a reload. Say plainly what you could not check.
+If the person asks for a change the notebook does not offer, make it in their output copy only, with small targeted edits, never in `assets/`. Then open the copy in a browser and check that the cover opens, a page turns and writing survives a reload (on a link too). Say plainly what you could not check.
