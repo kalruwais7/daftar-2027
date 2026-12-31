@@ -2,7 +2,7 @@
 """Make a 2027 notebook from assets/planner.html. Standard library only.
 
 python3 make.py --out notebook.html [--name "نورة"] [--color green|navy|burgundy|purple]
-                [--islamic on|off] [--data data.json]
+                [--hijri on|off] [--data data.json]
 data.json (all optional, UTF-8):
 {"appts":[{"title":"إطلاق المشروع","date":"2027-03-05"}],
  "habits":["قراءة"],
@@ -55,10 +55,10 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--name", default="")
     p.add_argument("--color", choices=COLORS)
-    p.add_argument("--islamic", choices=("on", "off"), default="on")
+    p.add_argument("--hijri", "--islamic", dest="hijri", choices=("on", "off"), default="on")
     p.add_argument("--data")
     a = p.parse_args()
-    cfg = {"isl": a.islamic == "on"}
+    cfg = {"isl": a.hijri == "on"}
     if a.name.strip():
         cfg["name"] = text(a.name, 24, "name")
         cfg["color"] = a.color or "green"
