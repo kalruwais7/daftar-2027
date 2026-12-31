@@ -656,11 +656,12 @@ let rf;
 function refresh(foc){clearTimeout(rf);if(busy)return;const st=$$('.bd-y',book).map(e=>e.scrollTop),n=both(V);put(n);$$('.bd-y',book).forEach((e,i)=>e.scrollTop=st[i]||0);if(foc){const f=$(foc,book);if(f){f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}}}
 function openBook(to){if(open||busy)return;if(!S.name||!S.color){card('me');return}
  V={s:0,n:start(),l:0};open=true;layout();const pg=both(V);PL_.replaceChildren(pg.L);PR_.replaceChildren();rv('hidden');
- const ti=node(`<div class="page L ttl"><p>هذا الدفتر ملك</p><h1>${esc(S.name)}</h1><b>٢٠٢٧</b></div>`);$('#meas').append(ti);const h=$('h1',ti);let f=42;while(h.offsetWidth>W*.8&&f>16)h.style.fontSize=--f+'px';
+ const ti=node(`<div class="page L ttl"><p>دفتر</p><h1>${esc(S.name)}</h1><b>٢٠٢٧</b></div>`);$('#meas').append(ti);const h=$('h1',ti);let f=42;while(h.offsetWidth>W*.8&&f>16)h.style.fontSize=--f+'px';
  const lf=leaf(ti,pg.R||null);ti.remove();flat(false);busy={lf};$('#hint').style.opacity=0;$('#pen').style.opacity=0;
  run(2000,pose,()=>{busy=null;$('#leaf').innerHTML='';rv('');flat(true);$('#cl').style.opacity=$('#cr').style.opacity=0;put(pg);cover.tabIndex=-1;lock(false);tabs[0].focus({preventScroll:true});B.classList.add('open');if(to>0&&to<NT())act.tab(to)})}
-function closeBook(){finish();if(!open)return;const pg=live();B.classList.remove('open');open=false;document.activeElement?.blur();clearTimeout(rf);layout();
- const ti=node(`<div class="page L ttl"><p>هذا الدفتر ملك</p><h1>${esc(S.name)}</h1><b>٢٠٢٧</b></div>`);const lf=leaf(ti,pg.R||null);rv('hidden');flat(false);coverName();busy={lf};
+let shut=false;/* closed by hand: do not open by itself again */
+function closeBook(){finish();if(!open)return;shut=true;const pg=live();B.classList.remove('open');open=false;document.activeElement?.blur();clearTimeout(rf);layout();
+ const ti=node(`<div class="page L ttl"><p>دفتر</p><h1>${esc(S.name)}</h1><b>٢٠٢٧</b></div>`);const lf=leaf(ti,pg.R||null);rv('hidden');flat(false);coverName();busy={lf};
  run(1700,t=>pose(1-t),()=>{busy=null;$('#leaf').innerHTML='';rest()})}
 /* on the closed book only the cover is in the keyboard order; a tab opens the book at its section */
 const lock=on=>{$('#flags').inert=on;tabs.forEach(b=>b.tabIndex=on?-1:0)};
@@ -759,13 +760,13 @@ let ts=null;
 $('#stage').addEventListener('touchstart',e=>{ts=open&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 $('#stage').addEventListener('touchend',e=>{if(!ts)return;const t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y;ts=null;if(Math.abs(dx)>56&&Math.abs(dx)>1.7*Math.abs(dy))dx>0?act.next():act.prev()},{passive:true});
 let rz,lw=innerWidth;addEventListener('resize',()=>{const a=document.activeElement;if(innerWidth===lw&&a&&/INPUT|TEXTAREA/.test(a.tagName)&&matchMedia('(pointer:coarse)').matches)return;clearTimeout(rz);rz=setTimeout(()=>{lw=innerWidth;finish();const l=V.l;layout();if(!mob)V.l=0;else V.l=l;if(open){flat(true);put(both(V))}else{put(both(V));rest()}if(cardOn==='me')place()},120)});
-let td0=today();const tickDay=()=>{if(today()!==td0){const w=V.n===clamp(td0,MIN,MAX)&&V.s===0;td0=today();if(w)V.n=start();const a=document.activeElement;if(open&&!cardOn&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))refresh()}};
-document.addEventListener('visibilitychange',()=>{document.hidden||tickDay()});setInterval(tickDay,60000);
+let td0=today();const tickDay=back=>{if(today()!==td0){const w=back===true||V.n===clamp(td0,MIN,MAX)&&V.s===0;td0=today();const a=document.activeElement,ty=a&&/INPUT|TEXTAREA/.test(a.tagName);if(open&&!cardOn&&back===true)go({s:0,n:start(),l:0});else{if(w)V.n=start();if(open&&!cardOn&&!ty)refresh()}}};
+document.addEventListener('visibilitychange',()=>{document.hidden||tickDay(true)});setInterval(()=>document.hidden||tickDay(),60000);
 
 /* ---------- begin ---------- */
 if(today()>=RAM&&today()<RAM+30)sel=today()-RAM+1;
 B.dataset.c=S.color||'green';if(!S.color)S.color='green';
-const begin=()=>{layout();put(both(V));rest();cloud.show('local');B.classList.add('ready');const go1=()=>{if(!S.name&&!cardOn)card('me');else if(!open&&!cardOn)$('#hint').textContent='المس الغلاف وينفتح'};const st=cloud.start().catch(()=>{});if(S.name||!window.claude)go1();else{$('#hint').textContent='نجيب دفترك';Promise.race([st,new Promise(r=>setTimeout(r,8000))]).then(go1)}};
+const begin=()=>{layout();put(both(V));rest();cloud.show('local');B.classList.add('ready');const go1=()=>{if(!S.name&&!cardOn)card('me');else if(!open&&!cardOn){$('#hint').textContent='المس الغلاف وينفتح';setTimeout(()=>{if(!open&&!busy&&!cardOn&&!shut)openBook()},1100)}};const st=cloud.start().catch(()=>{});if(S.name||!window.claude)go1();else{$('#hint').textContent='نجيب دفترك';Promise.race([st,new Promise(r=>setTimeout(r,8000))]).then(go1)}};
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('700 20px Alx','ي'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(begin,begin);
 })();
 </script>
